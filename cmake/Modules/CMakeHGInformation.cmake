@@ -104,10 +104,12 @@ if(DEFINED CMAKE_HG_ARCHITECTURES AND NOT CMAKE_HG_ARCHITECTURES STREQUAL "")
   unset(_hg_arch_flags)
 endif()
 
-# --- Implicit include directories (for IDE navigation) ---
-if(CMAKE_HG_TOOLKIT_INCLUDE_DIRECTORIES)
-  set(CMAKE_HG_IMPLICIT_INCLUDE_DIRECTORIES ${CMAKE_HG_TOOLKIT_INCLUDE_DIRECTORIES})
-endif()
+# Keep dependency-provided system directories in the compiler's default
+# search order so that C++ headers using #include_next work correctly.
+list(APPEND CMAKE_HG_IMPLICIT_INCLUDE_DIRECTORIES
+  ${CMAKE_HG_TOOLKIT_INCLUDE_DIRECTORIES}
+  ${CMAKE_HG_HOST_IMPLICIT_INCLUDE_DIRECTORIES})
+list(REMOVE_DUPLICATES CMAKE_HG_IMPLICIT_INCLUDE_DIRECTORIES)
 
 # --- Runtime library selection ---
 # CMAKE_HG_RUNTIME_LIBRARY: SHARED (default) or NONE.

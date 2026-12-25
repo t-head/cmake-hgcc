@@ -150,6 +150,9 @@ hggc_add_feature_test(compiler_launcher NEEDS_DEVICE
 # --- FindHGGCToolkit imported targets and their properties ---
 hggc_add_feature_test(toolkit_targets)
 
+# --- Explicit HG dependency paths must survive CXX-only flags ---
+hggc_add_feature_test(cxx_system_include)
+
 # --- link-level use of an HGGC::* imported target ---
 # Pure host code: hgrtcVersion() needs no PPU device, so this one always runs.
 hggc_add_feature_test(link_hgrtc
