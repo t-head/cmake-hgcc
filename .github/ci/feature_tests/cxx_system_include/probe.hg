@@ -1,0 +1,3 @@
+#include <hg_test_dependency.h>
+
+static_assert(HG_TEST_DEPENDENCY_VALUE == 42, "Expected the imported target's header");

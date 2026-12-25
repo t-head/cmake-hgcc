@@ -195,11 +195,12 @@ jobs:
           build_suite features-ninja "${GITHUB_WORKSPACE}/.github/ci/feature_tests" Ninja \
             -DHGGC_RUN_DEVICE_TESTS=OFF
 
-          # fatbin_exists only checks the generated file; every other test/ case
-          # launches a kernel. The feature tests build their nested projects
-          # inside ctest and skip running the binaries that need a device.
-          run_ctest unit-make -R '^fatbin_exists$'
-          run_ctest unit-ninja -R '^fatbin_exists$'
+          # Run each device-free case separately so --no-tests=error catches
+          # a missing registration even if the other test is present.
+          for suite in unit-make unit-ninja; do
+            run_ctest "${suite}" -R '^fatbin_exists$'
+            run_ctest "${suite}" -R '^implicit_includes$'
+          done
           run_ctest features-make -j "$(nproc)"
           run_ctest features-ninja -j "$(nproc)"
 
