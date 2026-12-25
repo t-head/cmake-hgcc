@@ -26,6 +26,16 @@ message(STATUS "")
 add_executable(test_simple test_simple.hg)
 add_test(NAME simple COMMAND test_simple)
 
+# An imported target can export a default system directory. Passing it
+# explicitly to HG breaks libstdc++'s #include_next <math.h>.
+if("/usr/include" IN_LIST CMAKE_CXX_IMPLICIT_INCLUDE_DIRECTORIES)
+  add_library(system_headers INTERFACE IMPORTED)
+  target_include_directories(system_headers INTERFACE /usr/include)
+  add_executable(test_implicit_includes test_implicit_includes.hg)
+  target_link_libraries(test_implicit_includes PRIVATE system_headers)
+  add_test(NAME implicit_includes COMMAND test_implicit_includes)
+endif()
+
 # --- Test 2: Mixed .hg + .cpp ---
 add_executable(test_mixed test_device.hg test_host.cpp)
 add_test(NAME mixed COMMAND test_mixed)
