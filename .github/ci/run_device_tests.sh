@@ -8,7 +8,7 @@
 # work: nothing is compiled here, the image only provides the PPU SDK runtime.
 #
 # The cases are the binaries ctest would run on a device: every test/ case but
-# fatbin_exists, which Full CI already runs, and the TEST_COMMAND of every
+# fatbin_exists and implicit_includes, plus the TEST_COMMAND for each
 # NEEDS_DEVICE case in feature_tests/CMakeLists.txt. Keep the lists in sync.
 #
 # Usage: run_device_tests.sh <device-tests.tar.gz>

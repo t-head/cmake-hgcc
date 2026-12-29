@@ -91,6 +91,29 @@ if(NOT CMAKE_HG_HOST_COMPILER)
   endif()
 endif()
 
+# --- Host C++ implicit include directories ---
+# CXX-only flags and configure-time environment variables can add paths
+# that HG won't see at build time. Probe the compiler selected for -ccbin
+# without those inputs, even when HG and CXX use the same executable.
+if(CMAKE_HOST_UNIX AND CMAKE_HG_HOST_COMPILER AND
+   NOT DEFINED CMAKE_HG_HOST_IMPLICIT_INCLUDE_DIRECTORIES)
+  execute_process(
+    COMMAND "${CMAKE_COMMAND}" -E env --unset=CPATH --unset=CPLUS_INCLUDE_PATH LC_ALL=C
+            "${CMAKE_HG_HOST_COMPILER}" -E -v -x c++ /dev/null
+    OUTPUT_QUIET ERROR_VARIABLE _hg_host_verbose
+    RESULT_VARIABLE _hg_host_result)
+  if(_hg_host_result EQUAL 0)
+    include(CMakeParseImplicitIncludeInfo)
+    cmake_parse_implicit_include_info("${_hg_host_verbose}" CXX
+      _hg_host_dirs _hg_host_log _hg_host_state)
+    if(_hg_host_state STREQUAL "done")
+      set(CMAKE_HG_HOST_IMPLICIT_INCLUDE_DIRECTORIES "${_hg_host_dirs}")
+    endif()
+  endif()
+  unset(_hg_host_verbose)
+  unset(_hg_host_log)
+endif()
+
 # --- Extract implicit link information ---
 # Run hgcc -v on a dummy link to discover host linker, implicit libraries, and
 # implicit link directories — exactly how CMake discovers this for other language compilers.
